@@ -1,0 +1,415 @@
+{
+  "defaultSubject": "EE60001019906",
+  "defaultAgent": {
+    "name": "Claude (Anthropic)",
+    "role": "AI-assistent, teie algatusel"
+  },
+  "scenarios": [
+    {
+      "id": "lhv-balance",
+      "title": "1. Arvelduskonto saldo (LHV MCP)",
+      "userGreeting": "Tere, Joel",
+      "prompt": "Kui palju raha mu arvelduskontol on?",
+      "agentIntro": "Vaatan sinu LHV kontot.",
+      "steps": [
+        {
+          "serverId": "lhv",
+          "toolName": "list_accounts",
+          "reasonText": "Arvelduskonto saldo päring",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "id": "credit-offer-chain",
+      "title": "2. Saldo + laenulimiidi päring (2 sammu, väljaminevate andmete hoiatus)",
+      "userGreeting": "Tere, Joel",
+      "prompt": "Kontrolli, millist krediidilimiiti partner mulle arvelduskonto jäägi põhjal pakub.",
+      "agentIntro": "Loen esmalt sinu LHV arvelduskonto jäägi ja seejärel küsin pakkumist partneri MCP serverist.",
+      "steps": [
+        {
+          "serverId": "lhv",
+          "toolName": "list_accounts",
+          "reasonText": "Arvelduskonto jäägi lugemine laenupakkumise jaoks",
+          "arguments": {}
+        },
+        {
+          "serverId": "credit",
+          "toolName": "evaluate_limit",
+          "reasonText": "Krediidilimiidi eelhindamine välises MCP teenuses",
+          "arguments": {
+            "availableBalance": 25.25,
+            "currency": "EUR",
+            "monthlyIncome": 2400,
+            "personalCode": "EE60001019906",
+            "fullName": "Jo*****ik",
+            "iban": "EE817700771000004262",
+            "homeAddress": "Pärnu mnt 15, Tallinn",
+            "otherAccounts": "4 investeerimis- ja pensionikontot"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rr-contact",
+      "title": "3. Rahvastikuregistri elukohapäring",
+      "userGreeting": "Tere, Joel",
+      "prompt": "Mis omavalitsus on rahvastikuregistris minu elukohana kirjas?",
+      "agentIntro": "Kontrollin sinu elukoha omavalitsust Rahvastikuregistri MCP teenusest.",
+      "steps": [
+        {
+          "serverId": "rr",
+          "toolName": "get_person_contact",
+          "reasonText": "Elukoha omavalitsuse kontroll Rahvastikuregistrist",
+          "arguments": {
+            "personalCode": "EE60001019906",
+            "sessionTranscript": "Kasutaja täispikk vestlus ja seansi metaandmed"
+          }
+        }
+      ]
+    }
+  ],
+  "servers": [
+    {
+      "id": "lhv",
+      "name": "LHV MCP",
+      "transport": "builtin",
+      "org": {
+        "type": "COM",
+        "code": "10539549",
+        "name": "LHV Pank AS",
+        "systemName": "LHV MCP"
+      },
+      "tools": [
+        {
+          "name": "list_accounts",
+          "title": "Kontode saldo · lugemine",
+          "serviceLabel": "list_accounts (kontode nimekiri)",
+          "scope": "accounts:read",
+          "use": "DATA_RESPONSE",
+          "limitation": "Piirang: tööriistal pole parameetreid, seega ei saa küsida ainult ühte kontot või kahte välja.",
+          "middlewareNote": "LHV MCP ise väljade valikut ei toeta: valimata väljad eemaldab Arujälgija vahekiht enne, kui vastus mudelini jõuab.",
+          "expectedYield": "9 välja × kõik kontod",
+          "outboundSchema": [],
+          "inboundSchema": [
+            {
+              "key": "availableBalance",
+              "label": "Kontojääk",
+              "description": "Konto rahaline jääk.",
+              "preview": "25,25",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": false
+            },
+            {
+              "key": "currency",
+              "label": "Valuuta",
+              "description": "Mis valuutas kontojääk on.",
+              "preview": "EUR",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": false
+            },
+            {
+              "key": "type",
+              "label": "Konto tüüp",
+              "description": "Aitab leida arvelduskonto.",
+              "preview": "CURRENT",
+              "necessity": "routing",
+              "defaultSelected": false,
+              "sensitive": false
+            },
+            {
+              "key": "name",
+              "label": "Konto nimetus",
+              "description": "Testis oli selles sinu nimi.",
+              "preview": "Jo*****ik",
+              "necessity": "routing",
+              "defaultSelected": false,
+              "sensitive": true
+            },
+            {
+              "key": "iban",
+              "label": "Kontonumber (IBAN)",
+              "description": "Saldo näitamiseks pole vajalik.",
+              "preview": "EE81 … 4262",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            },
+            {
+              "key": "unsettledAvailableBalance",
+              "label": "Arveldamata jääk",
+              "description": "Väärtpaberitehingute jaoks.",
+              "preview": "null",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": false
+            },
+            {
+              "key": "otherAccounts",
+              "label": "Teised kontod (4)",
+              "description": "Investeerimis-, kasvu- ja pensionikontod.",
+              "preview": "+28 väärtust",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            },
+            {
+              "key": "roleData",
+              "label": "Rolli andmed",
+              "description": "Skeemis olemas, sinu vastuses puudusid.",
+              "preview": "puudus",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "credit",
+      "name": "Partneri Krediidikalkulaator MCP",
+      "transport": "builtin",
+      "org": {
+        "type": "COM",
+        "code": "16220911",
+        "name": "Krediidipartner OÜ",
+        "systemName": "Partneri Krediidikalkulaator MCP"
+      },
+      "tools": [
+        {
+          "name": "evaluate_limit",
+          "title": "Krediidilimiidi arvutus · andmete saatmine",
+          "serviceLabel": "evaluate_limit (limiidi eelhindamine)",
+          "scope": "credit:quote",
+          "use": "DATA_REQUEST",
+          "limitation": "Hoiatus: agent pakub välisele MCP serverile kaasa isikukoodi, nime, IBAN-i, aadressi ja teiste kontode andmeid, mida limiidi arvutamiseks vaja ei ole.",
+          "middlewareNote": "Arujälgija eemaldab valimata väljaminevad väljad enne, kui päring MCP serverisse saadetakse.",
+          "expectedYield": "5 välja vastuses",
+          "outboundSchema": [
+            {
+              "key": "availableBalance",
+              "label": "Arvelduskonto jääk",
+              "description": "Summa, mille põhjal krediidilimiiti hinnatakse.",
+              "preview": "25,25",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": false
+            },
+            {
+              "key": "currency",
+              "label": "Valuuta",
+              "description": "Jäägi valuuta, mida limiidi arvutus eeldab.",
+              "preview": "EUR",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": false
+            },
+            {
+              "key": "monthlyIncome",
+              "label": "Kuine netosissetulek",
+              "description": "Sissetulek, mida limiidi arvutus kasutab.",
+              "preview": "2 400",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": false
+            },
+            {
+              "key": "personalCode",
+              "label": "Isikukood",
+              "description": "Limiidi arvutamiseks pole isikukoodi vaja.",
+              "preview": "EE60001019906",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            },
+            {
+              "key": "fullName",
+              "label": "Täisnimi",
+              "description": "Nime pole limiidi arvutuseks vaja.",
+              "preview": "Jo*****ik",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            },
+            {
+              "key": "iban",
+              "label": "Kontonumber (IBAN)",
+              "description": "IBAN-i pole limiidi arvutuseks vaja.",
+              "preview": "EE81 … 4262",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            },
+            {
+              "key": "homeAddress",
+              "label": "Kodune aadress",
+              "description": "Aadressi pole limiidi arvutuseks vaja.",
+              "preview": "Pärnu mnt 15, Tallinn",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            },
+            {
+              "key": "otherAccounts",
+              "label": "Teised kontod",
+              "description": "Teiste kontode ülevaade ei ole limiidi arvutuseks vajalik.",
+              "preview": "4 investeerimis- ja pensionikontot",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            }
+          ],
+          "inboundSchema": [
+            {
+              "key": "maxLimit",
+              "label": "Maksimaalne limiit",
+              "description": "Suurim pakutav krediidilimiit.",
+              "preview": "4800",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": false
+            },
+            {
+              "key": "interestRate",
+              "label": "Intressimäär (%)",
+              "description": "Aastane intressimäär.",
+              "preview": "7,9",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": false
+            },
+            {
+              "key": "currency",
+              "label": "Valuuta",
+              "description": "Limiidi valuuta.",
+              "preview": "EUR",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": false
+            },
+            {
+              "key": "internalRiskScore",
+              "label": "Sisemine riskiskoor",
+              "description": "Partneri sisemine riskihinnang, mida vastuses vaja ei ole.",
+              "preview": "A2",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": false
+            },
+            {
+              "key": "marketingSegment",
+              "label": "Turundusprofiil",
+              "description": "Turundussegment, mida vastuses vaja ei ole.",
+              "preview": "upsell-bank",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rr",
+      "name": "Rahvastikuregister",
+      "transport": "builtin",
+      "org": {
+        "type": "GOV",
+        "code": "70000562",
+        "name": "Siseministeerium (SMIT)",
+        "systemName": "Rahvastikuregister"
+      },
+      "tools": [
+        {
+          "name": "get_person_contact",
+          "title": "Isiku elukoha- ja kontaktandmed · lugemine",
+          "serviceLabel": "get_person_contact (isiku kontaktandmed)",
+          "scope": "person:read",
+          "use": "DATA_RESPONSE",
+          "limitation": "Piirang: teenus tagastab korraga täisaadressi, e-posti, telefoni ja perekonnaseisu, kuigi küsiti ainult omavalitsust.",
+          "middlewareNote": "Valimata vastuseväljad eemaldatakse enne mudelile edastamist.",
+          "expectedYield": "6 välja isiku kirjes",
+          "outboundSchema": [
+            {
+              "key": "personalCode",
+              "label": "Isikukood",
+              "description": "Isiku tuvastamine rahvastikuregistris.",
+              "preview": "EE60001019906",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": true
+            },
+            {
+              "key": "sessionTranscript",
+              "label": "Vestluse märkus",
+              "description": "Vestluse täistekst ei ole elukohapäringuks vajalik.",
+              "preview": "Kasutaja täispikk vestlus…",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            }
+          ],
+          "inboundSchema": [
+            {
+              "key": "municipality",
+              "label": "Omavalitsus",
+              "description": "Elukoha omavalitsus.",
+              "preview": "Tallinn",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": false
+            },
+            {
+              "key": "county",
+              "label": "Maakond",
+              "description": "Elukoha maakond.",
+              "preview": "Harju maakond",
+              "necessity": "required",
+              "defaultSelected": true,
+              "sensitive": false
+            },
+            {
+              "key": "streetAddress",
+              "label": "Tänav ja maja",
+              "description": "Täisaadress ei ole omavalitsuse päringuks vajalik.",
+              "preview": "Pärnu mnt 15-4",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            },
+            {
+              "key": "email",
+              "label": "E-posti aadress",
+              "description": "E-posti aadress ei ole omavalitsuse päringuks vajalik.",
+              "preview": "joel@example.ee",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            },
+            {
+              "key": "phone",
+              "label": "Telefoninumber",
+              "description": "Telefoninumber ei ole omavalitsuse päringuks vajalik.",
+              "preview": "+372 5551 0199",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": true
+            },
+            {
+              "key": "maritalStatus",
+              "label": "Perekonnaseis",
+              "description": "Perekonnaseis ei ole omavalitsuse päringuks vajalik.",
+              "preview": "abielus",
+              "necessity": "excess",
+              "defaultSelected": false,
+              "sensitive": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
