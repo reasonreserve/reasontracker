@@ -1,4 +1,8 @@
-"""HTTP surface for the three v3 operations."""
+"""HTTP surface.
+
+/reasons is the Arujälgija book. /v3/* publishes that book in the
+Andmejälgija shape.
+"""
 
 from __future__ import annotations
 
@@ -23,6 +27,15 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self._send(200, {"status": "FAIL", "message": self.store.error or "Kasutusteabe faili ei saa lugeda"})
             return
+        if path == "/reasons":
+            subject = query.get("subject", [None])[0]
+            try:
+                reasons = self.store.list_reasons(subject)
+            except ApiError as err:
+                self._send(err.status, err.body())
+                return
+            self._send(200, {"reasons": reasons})
+            return
         if path == "/v3/findUsage":
             try:
                 body = self.store.find(query, self.headers.get("X-Road-UserId"), utcnow())
@@ -35,6 +48,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path, _query = _split(self.path)
+        if path == "/reasons":
+            try:
+                reason = self.store.add_reason(_json_body(self))
+            except ApiError as err:
+                self._send(err.status, err.body())
+                return
+            self._send(201, reason)
+            return
         if path != "/v3/disclose":
             self._send(404, {"message": "Tundmatu tee"})
             return

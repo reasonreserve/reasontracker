@@ -220,6 +220,11 @@ def _iso(value: datetime | None) -> str | None:
     return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def utc_timestamp(value: Any, field: str) -> str:
+    """Normalise an ISO-8601 timestamp to UTC with a Z suffix."""
+    return _iso(_parse_time(value, field)) or ""
+
+
 def _limit(query: dict[str, list[str]]) -> int:
     raw = _one(query, "limit")
     if raw is None:

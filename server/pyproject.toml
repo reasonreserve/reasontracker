@@ -1,7 +1,7 @@
 [project]
 name = "reasontracker"
 version = "0.1.0"
-description = "Local Andmejälgija v3 service (findUsage, disclose, heartbeat)"
+description = "Arujälgija: a book of reasons, published through Andmejälgija v3"
 requires-python = ">=3.12"
 dependencies = []
 

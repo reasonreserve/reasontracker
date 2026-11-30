@@ -13,14 +13,14 @@ from pathlib import Path
 from reasontracker.http import Handler
 from reasontracker.store import Store
 
-SEED = Path(__file__).resolve().parents[1] / "seed" / "usage.json"
+SEED = Path(__file__).resolve().parents[1] / "seed" / "reasons.json"
 USER = "EE60001019906"
 
 
 class HttpTest(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
-        path = Path(self._tmp.name) / "usage.json"
+        path = Path(self._tmp.name) / "reasons.json"
         self.store = Store(path, SEED)
         Handler.store = self.store
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
@@ -62,6 +62,33 @@ class HttpTest(unittest.TestCase):
         purposes = [row["purpose"] for row in again["dataResponses"]]
         self.assertIn("Peidetud päring", purposes)
 
+    def test_a_reason_is_stored_in_the_product_shape_and_published(self) -> None:
+        book = json.loads(_get(self.base + f"/reasons?subject={USER}"))
+        self.assertIn("Peidetud päring", [row["text"] for row in book["reasons"]])
+        _status, created_raw = _post(
+            self.base + "/reasons",
+            {
+                "subject": USER,
+                "text": "Uus põhjus",
+                "statedAt": "2026-11-30T12:00:00Z",
+                "use": "INTERNAL_PROCESSING",
+                "actor": {"person": {"name": "Kohalik arendaja"}},
+            },
+        )
+        created = json.loads(created_raw)
+        self.assertEqual(created["text"], "Uus põhjus")
+        self.assertNotIn("purpose", created)
+        published = json.loads(
+            _get(
+                self.base + f"/v3/findUsage?userCode={USER}",
+                {"X-Road-UserId": USER},
+            )
+        )
+        internal = [row["purpose"] for row in published["internalProcessings"]]
+        hidden = [row["purpose"] for row in published["dataResponses"]]
+        self.assertIn("Uus põhjus", internal)
+        self.assertNotIn("Peidetud päring", hidden)
+
 
 def _get(url: str, headers: dict[str, str] | None = None) -> str:
     request = urllib.request.Request(url, headers=headers or {})
@@ -69,7 +96,7 @@ def _get(url: str, headers: dict[str, str] | None = None) -> str:
         return response.read().decode()
 
 
-def _post(url: str, body: object) -> None:
+def _post(url: str, body: object) -> tuple[int, str]:
     raw = json.dumps(body).encode()
     request = urllib.request.Request(
         url,
@@ -78,7 +105,7 @@ def _post(url: str, body: object) -> None:
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=5) as response:
-        response.read()
+        return response.status, response.read().decode()
 
 
 if __name__ == "__main__":

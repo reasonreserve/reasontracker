@@ -1,0 +1,131 @@
+[
+  {
+    "id": "rr-response",
+    "subject": "EE60001019906",
+    "statedAt": "2026-11-28T10:00:00Z",
+    "text": "Isiku ees- ja perenime päring",
+    "use": "DATA_RESPONSE",
+    "actor": {
+      "org": {
+        "type": "GOV",
+        "name": "TEHIK",
+        "systemName": "Terviseportaal"
+      }
+    },
+    "dataFrom": {
+      "type": "COM",
+      "name": "Reasonreserve",
+      "systemName": "Reason Tracker"
+    },
+    "system": "Reason Tracker",
+    "bulk": false,
+    "legalBasis": "Avaliku teabe seadus § 32",
+    "queryId": "11111111-1111-4111-8111-111111111111"
+  },
+  {
+    "id": "rr-request",
+    "subject": "EE60001019906",
+    "statedAt": "2026-11-20T10:00:00Z",
+    "text": "Isikuandmete küsimine teisest andmekogust",
+    "use": "DATA_REQUEST",
+    "actor": {
+      "org": {
+        "type": "COM",
+        "name": "Reasonreserve",
+        "systemName": "Reason Tracker"
+      }
+    },
+    "dataFrom": {
+      "type": "GOV",
+      "name": "Rahvastikuregister"
+    },
+    "system": "Reason Tracker",
+    "bulk": false,
+    "queryId": "33333333-3333-4333-8333-333333333333"
+  },
+  {
+    "id": "rr-processing",
+    "subject": "EE60001019906",
+    "statedAt": "2026-11-15T10:00:00Z",
+    "text": "Eelnevalt saadud andmete töötlus",
+    "use": "DATA_PROCESSING",
+    "actor": {
+      "org": {
+        "type": "COM",
+        "name": "Reasonreserve",
+        "systemName": "Reason Tracker"
+      }
+    },
+    "dataFrom": {
+      "type": "GOV",
+      "name": "Rahvastikuregister"
+    },
+    "system": "Reason Tracker",
+    "bulk": false,
+    "queryId": "44444444-4444-4444-8444-444444444444"
+  },
+  {
+    "id": "rr-internal",
+    "subject": "EE60001019906",
+    "statedAt": "2026-11-10T10:00:00Z",
+    "text": "Toimiku vaatamine",
+    "use": "INTERNAL_PROCESSING",
+    "actor": {
+      "person": {
+        "name": "Kohalik arendaja"
+      }
+    },
+    "dataFrom": {
+      "type": "COM",
+      "name": "Reasonreserve",
+      "systemName": "Reason Tracker"
+    },
+    "system": "Reason Tracker",
+    "bulk": false,
+    "queryId": "55555555-5555-4555-8555-555555555555"
+  },
+  {
+    "id": "rr-bulk",
+    "subject": "EE60001019906",
+    "statedAt": "2026-11-29T10:00:00Z",
+    "text": "Perioodiline masspäring",
+    "use": "DATA_RESPONSE",
+    "actor": {
+      "org": {
+        "type": "GOV",
+        "name": "TEHIK",
+        "systemName": "Terviseportaal"
+      }
+    },
+    "dataFrom": {
+      "type": "COM",
+      "name": "Reasonreserve",
+      "systemName": "Reason Tracker"
+    },
+    "system": "Reason Tracker",
+    "bulk": true,
+    "queryId": "66666666-6666-4666-8666-666666666666"
+  },
+  {
+    "id": "rr-concealed",
+    "subject": "EE60001019906",
+    "statedAt": "2026-11-27T10:00:00Z",
+    "text": "Peidetud päring",
+    "use": "DATA_RESPONSE",
+    "actor": {
+      "org": {
+        "type": "GOV",
+        "name": "TEHIK"
+      }
+    },
+    "dataFrom": {
+      "type": "COM",
+      "name": "Reasonreserve",
+      "systemName": "Reason Tracker"
+    },
+    "system": "Reason Tracker",
+    "bulk": false,
+    "concealed": true,
+    "queryId": "22222222-2222-4222-8222-222222222222"
+  }
+]

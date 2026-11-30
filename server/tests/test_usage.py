@@ -7,15 +7,16 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
+from reasontracker.reason import project
 from reasontracker.usage import ApiError, apply_disclose, find_usage
 
-SEED = Path(__file__).resolve().parents[1] / "seed" / "usage.json"
+SEED = Path(__file__).resolve().parents[1] / "seed" / "reasons.json"
 NOW = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
 USER = "EE60001019906"
 
 
 def records() -> list:
-    return json.loads(SEED.read_text(encoding="utf-8"))
+    return [project(row) for row in json.loads(SEED.read_text(encoding="utf-8"))]
 
 
 def ask(**query: str | list[str]) -> dict:

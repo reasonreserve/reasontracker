@@ -1,4 +1,4 @@
-"""Start the local Andmejälgija v3 service."""
+"""Start Arujälgija, the local Reason Tracker."""
 
 from __future__ import annotations
 
@@ -14,11 +14,11 @@ SERVER_DIR = Path(__file__).resolve().parents[1]
 def main() -> None:
     host = os.environ.get("REASONTRACKER_HOST", "127.0.0.1")
     port = int(os.environ.get("REASONTRACKER_PORT", "8073"))
-    data = Path(os.environ.get("REASONTRACKER_DATA", SERVER_DIR / "data" / "usage.json"))
-    seed = Path(os.environ.get("REASONTRACKER_SEED", SERVER_DIR / "seed" / "usage.json"))
+    data = Path(os.environ.get("REASONTRACKER_DATA", SERVER_DIR / "data" / "reasons.json"))
+    seed = Path(os.environ.get("REASONTRACKER_SEED", SERVER_DIR / "seed" / "reasons.json"))
     store = Store(data, seed)
-    print(f"Andmejälgija v3 on {host}:{port}", flush=True)
-    print(f"andmed: {data}", flush=True)
+    print(f"Arujälgija on {host}:{port}", flush=True)
+    print(f"põhjused: {data}", flush=True)
     if store.error:
         print(f"andmefail: {store.error}", flush=True)
     serve(store, host, port)
