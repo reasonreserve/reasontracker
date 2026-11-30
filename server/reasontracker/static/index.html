@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Arujälgija</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body data-view="walk">
+  <h1 class="sr-only">Arujälgija</h1>
+  <header class="topbar">
+    <nav class="tabs" role="tablist" aria-label="Arujälgija sammud">
+      <button type="button" role="tab" id="tab-1" data-action="tab" data-tab="1" aria-selected="true" aria-controls="panel-1" tabindex="0">1. Päring Claude'is</button>
+      <button type="button" role="tab" id="tab-2" data-action="tab" data-tab="2" aria-selected="false" aria-controls="panel-2" tabindex="-1">2. Luba ja väljad</button>
+      <button type="button" role="tab" id="tab-3" data-action="tab" data-tab="3" aria-selected="false" aria-controls="panel-3" tabindex="-1">3. MCP päring</button>
+      <button type="button" role="tab" id="tab-4" data-action="tab" data-tab="4" aria-selected="false" aria-controls="panel-4" tabindex="-1">4. Vastus</button>
+      <button type="button" role="tab" id="tab-5" data-action="tab" data-tab="5" aria-selected="false" aria-controls="panel-5" tabindex="-1">5. Arujälgijas</button>
+    </nav>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <div id="error" class="error" role="alert" hidden></div>
+  <main>
+    <section id="panel-1" class="panel" role="tabpanel" aria-labelledby="tab-1">
+      <div class="hero">
+        <div id="scenarios" class="scenarios" role="group" aria-label="Stsenaariumid"></div>
+        <p id="greeting" class="greeting">Tere, Joel</p>
+        <div class="prompt-card">
+          <label class="sr-only" for="prompt">Küsimus assistendile</label>
+          <textarea id="prompt" class="prompt" rows="2">Kui palju raha mu arvelduskontol on?</textarea>
+          <div class="prompt-bar">
+            <div id="status-chips" class="chips">
+              <span class="chip chip-muted">LHV MCP ühendatud</span>
+              <span class="chip chip-green">Arujälgija sees</span>
+            </div>
+            <button type="button" class="btn btn-terracotta" id="send-btn" data-action="send">Saada →</button>
+          </div>
+        </div>
+        <p class="footnote">Kasutaja kirjutab tavalise küsimuse. Enne kui assistent andmekogust või MCP serverist midagi pärib, kontrollib Arujälgija päringut.</p>
+        <p id="resume" class="resume" hidden></p>
+      </div>
+    </section>
+
+    <section id="panel-2" class="panel" role="tabpanel" aria-labelledby="tab-2" hidden>
+      <div class="column">
+        <div id="user-bubble" class="bubble" hidden></div>
+        <div class="agent-row">
+          <span class="avatar" aria-hidden="true"></span>
+          <p id="agent-intro"></p>
+          <span id="step-pill" class="chip chip-count" hidden></span>
+        </div>
+        <article id="gate-card" class="gate-card"></article>
+        <p id="gate-note" class="fine"></p>
+      </div>
+    </section>
+
+    <section id="panel-3" class="panel" role="tabpanel" aria-labelledby="tab-3" hidden>
+      <div class="wrap split">
+        <div>
+          <h2 id="call-title">MCP päring</h2>
+          <p id="call-copy" class="lede">MCP päring ilmub siia pärast otsust.</p>
+          <div id="call-limit" class="callout" hidden></div>
+          <div id="call-strip" class="note-strip" hidden></div>
+          <button type="button" class="btn btn-black" id="to-answer" data-action="tab" data-tab="4" disabled>Vaata vastust →</button>
+        </div>
+        <div>
+          <div id="call-json" class="terminal" aria-label="MCP kutse"></div>
+          <div id="call-meta" class="meta"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-4" class="panel" role="tabpanel" aria-labelledby="tab-4" hidden>
+      <div class="wrap split">
+        <div>
+          <p id="answer-label" class="kicker">Vastus</p>
+          <div id="answer-json" class="terminal" aria-label="MCP vastus"></div>
+          <p id="answer-counts" class="counts" hidden></p>
+        </div>
+        <div class="chat-card">
+          <div id="answer-bubble" class="bubble" hidden></div>
+          <div class="agent-row">
+            <span class="avatar" aria-hidden="true"></span>
+            <p id="answer-text" class="answer-text"></p>
+          </div>
+          <p id="answer-note" class="fine"></p>
+          <div id="answer-actions" class="answer-actions"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-5" class="panel panel-portal" role="tabpanel" aria-labelledby="tab-5" hidden>
+      <div class="portal">
+        <aside class="sidebar">
+          <nav class="side" aria-label="Portaali menüü">
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Töölaud</span></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>E-teenused</span><svg class="side-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l6 5-6 5"/></svg></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><span>Andmenõusolek</span><svg class="side-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l6 5-6 5"/></svg></div>
+            <div class="side-link is-active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h5"/></svg><span>Arujälgija / Andmejälgija</span></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg><span>Postkast</span></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 018 0v3M6 11h12v9H6z"/></svg><span>Volitused</span></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 12h10M4 16h13"/></svg><span>Seaded</span></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/></svg><span>Teenuste kataloog</span></div>
+            <p class="side-label">INFOARTIKLID</p>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg><span>Üldinfo</span></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h8"/></svg><span>Aktuaalsed teemad</span><svg class="side-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l6 5-6 5"/></svg></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8h6a3 3 0 010 6H9a3 3 0 000 6h7"/></svg><span>Õigusabi</span></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14v12H5zM8 7V5h8v2"/></svg><span>Registrid ja andmekogud</span><svg class="side-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l6 5-6 5"/></svg></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19"/></svg><span>Eraisikule</span></div>
+            <div class="side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v8H4zM7 10V7h10v3"/></svg><span>Raha ja pangandus</span><svg class="side-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l6 5-6 5"/></svg></div>
+          </nav>
+        </aside>
+        <div class="portal-main">
+          <p class="intro">Andmejälgija kaudu saate tutvuda oma isikuandmete töötlemisega riiklikes andmekogudes ja AI-assistentide MCP-päringutega. Arujälgija salvestab iga sammu: näete, kes, millal ja mis eesmärgil teie andmeid kasutas ning millised väljad saadeti MCP serverisse või jõudsid vastusesse.</p>
+          <section id="policies" class="policies" hidden></section>
+          <form id="query-form" class="panel-card">
+            <h2>Päring</h2>
+            <div class="query-grid">
+              <div class="field-block">
+                <label for="sys-box">Infosüsteem <span class="req">*</span></label>
+                <div class="sys-box" id="sys-box">
+                  <div id="sys-chips" class="sys-chips"></div>
+                  <button type="button" class="text-btn" data-action="systems-all">+ Kõik süsteemid</button>
+                  <button type="button" class="icon-btn" data-action="systems-toggle" aria-expanded="false" aria-controls="sys-menu" aria-label="Ava infosüsteemide nimekiri">▾</button>
+                  <div id="sys-menu" class="sys-menu" hidden></div>
+                </div>
+              </div>
+              <div class="field-block">
+                <label for="from">Alates</label>
+                <input id="from" name="from" type="date" value="2026-11-01">
+              </div>
+              <div class="field-block">
+                <label for="to">Kuni</label>
+                <input id="to" name="to" type="date" value="2026-11-30">
+              </div>
+              <button class="btn btn-blue btn-pill" type="submit">Otsi</button>
+            </div>
+          </form>
+          <section class="panel-card results-card">
+            <div class="results-head">
+              <h2>Tulemused</h2>
+              <button type="button" class="btn btn-outline" data-action="download">↓ Lae alla json formaadis</button>
+            </div>
+            <div class="checks">
+              <label><input id="f-consent" type="checkbox"> Andmenõusolekuteenusega seotud päringud</label>
+              <label><input id="f-ai" type="checkbox" checked> Kuva AI-assistendi päringud</label>
+              <label><input id="f-bulk" type="checkbox"> Kuva masspäringud</label>
+              <label><input id="f-group" type="checkbox"> Rühmita mitme sammuga toimikud</label>
+            </div>
+            <div class="table-wrap">
+              <table class="results">
+                <caption class="sr-only">Andmekasutuse kirjed</caption>
+                <thead>
+                  <tr>
+                    <th scope="col"><button type="button" data-action="sort-date">Kuupäev <span id="sort-mark">↓</span></button></th>
+                    <th scope="col">Andmete allikas</th>
+                    <th scope="col">Andmete saaja</th>
+                    <th scope="col">Päringu eesmärk</th>
+                  </tr>
+                </thead>
+                <tbody id="results-body"></tbody>
+              </table>
+            </div>
+            <footer class="pager">
+              <span id="result-count">0 tulemust</span>
+              <div id="pager-pages" class="pages"></div>
+              <label class="page-size">Kuva korraga
+                <select id="page-size">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                </select>
+              </label>
+            </footer>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <noscript><p class="error">Arujälgija vajab brauseris JavaScripti.</p></noscript>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
