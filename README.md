@@ -1,6 +1,34 @@
 ![EL Regionaalarengu Fond](doc/img/EL_Regionaalarengu_Fond_horisontaalne.jpg)
 
-Andmejälgija / Data Tracker
+Reason Tracker / Arujälgija
+===========================
+
+Local MCP warning gate and multi-step data-access ledger built on top of the Andmejälgija v3 specification (`server/`). Arujälgija warns the user before an AI agent sends personal data fields to an MCP server or receives excess fields back, lets the user approve or strip fields in both directions, and publishes the resulting book of reasons via Andmejälgija v3 (`/v3/findUsage`, `/v3/disclose`, `/v3/heartbeat`).
+
+### Run locally (quickstart)
+
+Requires [`uv`](https://docs.astral.sh/uv/) (auto-provisions Python 3.12+) or any local Python 3.12+ interpreter — zero external runtime packages, Node, or Docker required:
+
+```sh
+make run
+# or directly:
+cd server && uv sync && uv run reasontracker
+```
+
+Then open **http://127.0.0.1:8073/** in your browser:
+* **Tabs 1–4:** Interactive MCP warning & field-selection walkthrough (`1. Päring Claude'is` → `2. Luba ja väljad` → `3. MCP päring` → `4. Vastus`), including single-step (`LHV MCP`) and 2-step outbound PII warning (`Partneri Krediidikalkulaator MCP`) scenarios.
+* **Tab 5 (`5. Arujälgijas`):** eesti.ee-styled ledger with `Liigne info` / `Keelatud` indicators, multi-step request grouping (`requestId` → `queryGroupId`), standing `Luba alati` consent revocation, and JSON export.
+* **Live MCP JSON-RPC 2.0 proxy:** `POST http://127.0.0.1:8073/mcp` (or `/mcp/<server_id>`). External MCP tool calls pause in `PENDING` until approved in the browser UI (set header `X-ReasonTracker-Wait-Ms: 15000` for synchronous hold).
+
+```sh
+make test    # run all 25 unit + integration tests
+```
+
+Details and environment variables (`REASONTRACKER_HOST`, `REASONTRACKER_PORT`, `REASONTRACKER_UPSTREAMS`): [`server/README.md`](server/README.md).
+
+---
+
+Andmejälgija / Data Tracker (upstream protocol specification)
 =====================
 
 > ⚠️ **Teavitus: uus protokoll (v3) on tulekul**
