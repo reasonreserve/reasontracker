@@ -23,3 +23,9 @@ bin/
 /tmp/
 /jmeter.log
 build.properties
+
+### Local v3 service
+server/.venv/
+server/data/
+__pycache__/
+*.pyc
